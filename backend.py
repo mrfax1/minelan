@@ -299,6 +299,33 @@ def registrar_partida():
     })
 
 
+@app.route("/partidas", methods=["DELETE"])
+def remover_partida():
+    """
+    Remove a partida de quem enviou a requisição (identificada pelo IP,
+    igual ao POST). O script do host chama isto quando o Minecraft fecha.
+    Pode ser chamada mais de uma vez sem problema.
+    """
+
+    ip = obter_ip()
+
+    with lock:
+        partida = partidas.pop(ip, None)
+
+    if partida is None:
+        return jsonify({
+            "success": True,
+            "status": "not_found",
+            "message": "Nenhuma partida ativa para este IP."
+        })
+
+    return jsonify({
+        "success": True,
+        "status": "deleted",
+        "message": "Partida removida com sucesso."
+    })
+
+
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
