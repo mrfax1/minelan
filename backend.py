@@ -1,8 +1,10 @@
 
+import ipaddress
 import os
 import re
 import time
 import threading
+import uuid
 from urllib.parse import urlsplit
 from pathlib import Path
 
@@ -38,8 +40,41 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
 
 
 def obter_ip():
-    """Obtém o IP público de quem está enviando a requisição."""
-    return request.remote_addr or "unknown"
+    """
+    Devolve a "chave" do cliente: o IP público de quem enviou a requisição.
+
+    - IPv4-mapeado em IPv6 (::ffff:1.2.3.4) vira IPv4 normal.
+    - IPv6 é agrupado pelo prefixo /64: um mesmo computador troca de endereço
+      IPv6 dentro do /64 (endereços temporários), o que antes gerava
+      partidas duplicadas para a mesma pessoa.
+    """
+    bruto = request.remote_addr or "unknown"
+
+    try:
+        ip = ipaddress.ip_address(bruto)
+    except ValueError:
+        return bruto
+
+    if ip.version == 6:
+        if ip.ipv4_mapped:
+            return str(ip.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False))
+
+    return str(ip)
+
+
+def limpar_expiradas(agora):
+    """
+    Remove partidas sem heartbeat recente.
+    Deve ser chamada com o lock já adquirido.
+    """
+    expiradas = [
+        chave for chave, partida in partidas.items()
+        if agora - partida["last_seen"] > TIMEOUT
+    ]
+
+    for chave in expiradas:
+        del partidas[chave]
 
 
 def validar_tunel(endereco):
@@ -125,13 +160,7 @@ def listar_partidas():
     with lock:
 
         # Remove partidas sem heartbeat recente.
-        expiradas = [
-            ip for ip, partida in partidas.items()
-            if agora - partida["last_seen"] > TIMEOUT
-        ]
-
-        for ip in expiradas:
-            del partidas[ip]
+        limpar_expiradas(agora)
 
         # Prepara os dados públicos.
         for partida in partidas.values():
@@ -251,22 +280,36 @@ def registrar_partida():
 
     ip = obter_ip()
     agora = time.time()
+    endereco = tunel_validado["address"]
 
     with lock:
 
-        # Verifica se o IP já possui uma partida.
+        # Descarta as expiradas antes de comparar, para que uma partida
+        # morta não bloqueie ninguém.
+        limpar_expiradas(agora)
+
+        # REGRA: um link de túnel só pode pertencer a UMA partida.
+        # Se outro IP já está usando este mesmo túnel, recusa.
+        # (A checagem fica dentro do lock, junto com a gravação, para
+        # duas requisições simultâneas não passarem juntas.)
+        for outro_ip, outra in partidas.items():
+            if outro_ip != ip and outra["tunnel"] == endereco:
+                return jsonify({
+                    "error": "Este túnel já está sendo usado por outra partida.",
+                    "code": "tunnel_in_use"
+                }), 409
+
+        # REGRA: um IP só pode ter UMA partida (o dicionário é indexado pelo IP).
         partida = partidas.get(ip)
 
         if partida is None:
 
             # Cria uma nova partida.
-            import uuid
-
             partidas[ip] = {
                 "id": uuid.uuid4().hex[:12],
                 "nome": nome,
                 "versao": versao,
-                "tunnel": tunel_validado["address"],
+                "tunnel": endereco,
                 "players_online": players_online,
                 "players_max": players_max,
                 "created_at": agora,
@@ -279,13 +322,13 @@ def registrar_partida():
         else:
 
             # Se o túnel mudou, atualiza seu horário.
-            if partida["tunnel"] != tunel_validado["address"]:
+            if partida["tunnel"] != endereco:
                 partida["tunnel_changed_at"] = agora
 
-            # Atualiza a partida existente.
+            # Atualiza a partida existente (mesma partida, dados novos).
             partida["nome"] = nome
             partida["versao"] = versao
-            partida["tunnel"] = tunel_validado["address"]
+            partida["tunnel"] = endereco
             partida["players_online"] = players_online
             partida["players_max"] = players_max
             partida["last_seen"] = agora
