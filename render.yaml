@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: minelan-hub
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # 1 worker só: as partidas ficam na memória do processo
+    startCommand: gunicorn backend:app --workers 1 --threads 4 --bind 0.0.0.0:$PORT

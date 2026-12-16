@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MineLAN Hub — Partidas Abertas de Minecraft Java</title>
+  <style>
+    :root {
+      --bg: #111317;
+      --surface: #1a1e24;
+      --surface-2: #222730;
+      --border: #2e3542;
+      --text: #eef1f6;
+      --muted: #9aa4b2;
+      --green: #38b764;
+      --green-dark: #288d4b;
+      --amber: #f0a830;
+      --blue: #4ea1ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Topo */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand h1 {
+      font-size: 1.55rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand span.badge {
+      font-size: 0.72rem;
+      background: rgba(56, 183, 100, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(56, 183, 100, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .btn-host {
+      background: var(--green);
+      color: #09150d;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-host:hover {
+      background: #44ca72;
+    }
+
+    /* Bloco explicativo */
+    .about-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 24px;
+    }
+
+    .about-box h2 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .about-box p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .about-highlights {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .about-highlights span {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    /* Cabeçalho da lista */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .list-header h3 {
+      font-size: 1.05rem;
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-right: 6px;
+    }
+
+    .refresh-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Cards das salas */
+    .rooms-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .room-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .room-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .world-name {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .tag.players {
+      color: var(--green);
+      border-color: rgba(56, 183, 100, 0.35);
+      font-weight: 600;
+    }
+
+    .room-meta {
+      font-size: 0.83rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .ip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ip-code {
+      background: #0c0e12;
+      border: 1px dashed var(--border);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      color: var(--blue);
+    }
+
+    .temp-label {
+      font-size: 0.78rem;
+      color: var(--amber);
+    }
+
+    .btn-copy {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--green);
+      background: #27303c;
+    }
+
+    /* Aviso ao copiar */
+    .copy-feedback {
+      display: none;
+      margin-top: 12px;
+      grid-column: 1 / -1;
+      background: rgba(56, 183, 100, 0.12);
+      border: 1px solid rgba(56, 183, 100, 0.4);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #d8f5e2;
+    }
+
+    .copy-feedback strong {
+      color: #ffffff;
+    }
+
+    /* Modal Hospedar Partida */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 560px;
+      width: 100%;
+      padding: 22px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.2rem;
+    }
+
+    .btn-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .steps li {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .steps li strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--green);
+    }
+
+    .download-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-dl {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .btn-dl.primary {
+      background: var(--green);
+      color: #09150d;
+    }
+
+    .btn-dl.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .modal-note {
+      font-size: 0.83rem;
+      color: var(--amber);
+      background: rgba(240, 168, 48, 0.1);
+      border: 1px solid rgba(240, 168, 48, 0.35);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .room-card {
+        grid-template-columns: 1fr;
+      }
+      .btn-copy {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Cabeçalho -->
+    <header>
+      <div class="brand">
+        <h1>MineLAN Hub <span class="badge">Minecraft Java</span></h1>
+        <p>Salas abertas pela comunidade em tempo real</p>
+      </div>
+      <button class="btn-host" onclick="toggleModal(true)">+ Hospedar Partida de Minecraft</button>
+    </header>
+
+    <!-- Explicação do site -->
+    <section class="about-box">
+      <h2>O que é este site?</h2>
+      <p>
+        Um ponto de encontro gratuito para encontrar pessoas aleatórias e jogar mundos LAN de
+        <strong>Minecraft Java</strong> sem precisar abrir portas no roteador ou instalar VPNs complexas.
+        Quem quer hospedar roda nosso pequeno script, que cria um túnel temporário e publica a sala aqui automaticamente.
+      </p>
+      <div class="about-highlights">
+        <span>1. Escolha uma sala aberta abaixo</span>
+        <span>2. Copie o IP temporário</span>
+        <span>3. Cole em Multijogador &gt; Conexão Direta</span>
+      </div>
+    </section>
+
+    <!-- Lista de salas -->
+    <div class="list-header">
+      <h3><span class="live-dot"></span>Partidas abertas agora (<span id="total">0</span>)</h3>
+      <span class="refresh-note">Atualiza sozinho a cada 15s</span>
+    </div>
+
+    <div class="rooms-grid" id="roomsList">
+      <div class="about-box"><p>Carregando partidas…</p></div>
+    </div>
+  </div>
+
+  <!-- Modal de instruções para hospedar -->
+  <div class="modal-backdrop" id="hostModal" onclick="fecharFora(event)">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Como hospedar sua partida</h2>
+        <button class="btn-close" onclick="toggleModal(false)">&times;</button>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <strong>1. Baixe o aplicativo ou script Python</strong>
+          Escolha o executável compilado (.exe) ou o código-fonte (.py) para rodar no seu PC.
+        </li>
+        <li>
+          <strong>2. Abra seu mundo no Minecraft Java</strong>
+          Entre no mundo, aperte <em>ESC &gt; Abrir para LAN</em> usando a porta padrão do jogo.
+        </li>
+        <li>
+          <strong>3. Execute o programa</strong>
+          Ele cria automaticamente o túnel de conexão e publica sua sala nesta página.
+        </li>
+      </ol>
+
+      <div class="download-row">
+        <a href="#download-exe" class="btn-dl primary" onclick="event.preventDefault(); alert('Link do .exe compilado (ex: GitHub Releases)');">
+          Baixar Compilado (.exe)
+        </a>
+        <a href="#download-py" class="btn-dl secondary" onclick="event.preventDefault(); alert('Link do script Python (.py)');">
+          Baixar Script (.py)
+        </a>
+      </div>
+
+      <div class="modal-note">
+        <strong>Importante sobre a duração do túnel:</strong> cada túnel gratuito dura 60 minutos.
+        Se a partida passar de 60 minutos, o script cria um novo túnel sozinho e atualiza o IP automaticamente aqui no site — quem estiver jogando só precisa copiar o novo endereço para reconectar.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TUNEL_MINUTOS = 60;       // duração do túnel gratuito do Pinggy
+    const POLL_MS = 15000;          // atualiza a lista a cada 15s
+    const copiados = new Map();     // id da sala -> IP copiado (mantém o aviso após atualizar)
+
+    function esc(t) {
+      const d = document.createElement("div");
+      d.textContent = String(t);
+      return d.innerHTML;
+    }
+
+    function fmtTempo(seg) {
+      if (seg < 60) return seg + "s";
+      const m = Math.floor(seg / 60);
+      if (m < 60) return m + " min";
+      return Math.floor(m / 60) + "h " + (m % 60) + "min";
+    }
+
+    function minutosRestantes(p) {
+      return Math.max(0, Math.ceil(TUNEL_MINUTOS - p.tunnel_age_seconds / 60));
+    }
+
+    function textoFeedback(ip, min) {
+      return `<strong>IP copiado (${esc(ip)})!</strong> Abra o <strong>Minecraft Java</strong> &gt; Multijogador &gt; Conexão Direta, cole o endereço e divirta-se.<br>` +
+        `Aviso: este é um <strong>IP temporário</strong> e deve expirar em cerca de <strong>${min} minutos</strong>. ` +
+        `Se a conexão cair após esse tempo, o script do host gera um novo túnel automaticamente — basta voltar aqui e copiar o novo IP.`;
+    }
+
+    function renderSalas(partidas) {
+      const lista = document.getElementById("roomsList");
+      document.getElementById("total").textContent = partidas.length;
+
+      if (!partidas.length) {
+        lista.innerHTML = '<div class="about-box"><p>Nenhuma partida aberta agora. Seja o primeiro: clique em <strong>Hospedar Partida de Minecraft</strong>!</p></div>';
+        return;
+      }
+
+      lista.innerHTML = "";
+      partidas.forEach(p => {
+        const min = minutosRestantes(p);
+        const card = document.createElement("article");
+        card.className = "room-card";
+        card.innerHTML = `
+          <div>
+            <div class="room-top">
+              <span class="world-name">${esc(p.nome)}</span>
+              <span class="tag">Java ${esc(p.versao)}</span>
+              <span class="tag players">${p.players_online} / ${p.players_max} jogadores</span>
+            </div>
+            <div class="room-meta">
+              <span>No ar há ${fmtTempo(p.online_seconds)}</span>
+              <span>Último heartbeat há ${fmtTempo(p.heartbeat_age_seconds)}</span>
+              <span>Túnel expira em ~${min} min</span>
+            </div>
+            <div class="ip-bar">
+              <code class="ip-code">${esc(p.tunnel)}</code>
+              <span class="temp-label">IP temporário (renova a cada ${TUNEL_MINUTOS} min)</span>
+            </div>
+          </div>
+          <button class="btn-copy">Copiar IP</button>
+          <div class="copy-feedback"></div>`;
+
+        const botao = card.querySelector(".btn-copy");
+        const feedback = card.querySelector(".copy-feedback");
+        botao.addEventListener("click", () => copiarIP(botao, feedback, p.id, p.tunnel, min));
+
+        if (copiados.has(p.id)) {
+          feedback.innerHTML = textoFeedback(p.tunnel, min);
+          feedback.style.display = "block";
+        }
+        lista.appendChild(card);
+      });
+    }
+
+    async function copiarTexto(texto) {
+      try {
+        await navigator.clipboard.writeText(texto);
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = texto;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        ta.remove();
+      }
+    }
+
+    async function copiarIP(botao, feedback, id, ip, min) {
+      await copiarTexto(ip);
+      copiados.set(id, ip);
+      feedback.innerHTML = textoFeedback(ip, min);
+      feedback.style.display = "block";
+      botao.textContent = "IP Copiado!";
+      setTimeout(() => { botao.textContent = "Copiar IP"; }, 2500);
+    }
+
+    async function carregarSalas() {
+      try {
+        const r = await fetch("/partidas", { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const dados = await r.json();
+        const ids = new Set(dados.partidas.map(p => p.id));
+        for (const id of copiados.keys()) if (!ids.has(id)) copiados.delete(id);
+        renderSalas(dados.partidas);
+      } catch (e) {
+        document.getElementById("roomsList").innerHTML =
+          '<div class="about-box"><p>Não foi possível carregar as partidas. Tentando de novo em instantes…</p></div>';
+      }
+    }
+
+    function toggleModal(abrir) {
+      document.getElementById("hostModal").classList.toggle("open", abrir);
+    }
+
+    function fecharFora(event) {
+      if (event.target.id === "hostModal") toggleModal(false);
+    }
+
+    carregarSalas();
+    setInterval(carregarSalas, POLL_MS);
+  </script>
+</body>
+</html>
